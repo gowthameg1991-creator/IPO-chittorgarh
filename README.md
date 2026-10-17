@@ -1,4 +1,4 @@
-# IPO Screenshots data fetcher
+# IPO-chittorgarh data fetcher
 
 Project for collecting currently open Indian mainboard IPO facts from public Chittorgarh pages into JSON for later review and image creation.
 

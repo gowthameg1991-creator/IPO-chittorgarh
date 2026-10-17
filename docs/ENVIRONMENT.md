@@ -4,7 +4,7 @@ Facts were collected read-only. Secret values and full workflow payloads were no
 
 ## Verified local project
 
-- Windows project root: `C:\Users\gowth\Desktop\Playwright Automation\Projects\IPO Screenshots`
+- Windows project root: `C:\Users\gowth\Desktop\Playwright Automation\Projects\IPO-chittorgarh`
 - Node.js project uses CommonJS; `package.json` includes `@playwright/test` as a dev dependency and has no scripts yet.
 - Local Node.js was `v24.19.0`, npm `12.0.2` during implementation.
 - The project uses `node-html-parser` for server HTML and a Playwright Test script for deterministic parsing/output tests.

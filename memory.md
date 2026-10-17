@@ -6,7 +6,7 @@ Standalone generator, test suite, and initial live snapshots implemented. Shared
 
 ## Verified facts
 
-- Project is a minimal Playwright Test starter at `C:\Users\gowth\Desktop\Playwright Automation\Projects\IPO Screenshots`.
+- Project is a minimal Playwright Test starter at `C:\Users\gowth\Desktop\Playwright Automation\Projects\IPO-chittorgarh`.
 - Chittorgarh mainboard listing and individual IPO pages expose the issue, financial, valuation, GMP, and subscription categories needed for the proposed JSON.
 - The client-loaded mainboard table is backed by a public JSON endpoint on `webnodejs.chittorgarh.com`; the embedded subscription source is on `www.chittorgarh.net`. InvestorGain GMP pages are linked from the relevant Chittorgarh detail page, and the user approved fetching those linked public values.
 - n8n 2.40.7 runs in the shared `n8n-automation` container with Node.js 26.7.0.

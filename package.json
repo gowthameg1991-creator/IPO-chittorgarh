@@ -1,19 +1,19 @@
 {
-  "name": "ipo-screenshots",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "ipo:fetch": "node scripts/fetch-open-ipos.js",
-    "ipo:test": "playwright test tests/ipo-fetcher.spec.ts --project=chromium"
-  },
-  "keywords": [],
-  "type": "commonjs",
-  "dependencies": {
-    "node-html-parser": "^9.0.4"
-  },
-  "devDependencies": {
-    "@playwright/test": "^1.64.1",
-    "@types/node": "^26.6.5"
-  }
+   "name": "ipo-chittorgarh",
+   "version": "1.0.0",
+   "description": "",
+   "main": "index.js",
+   "scripts": {
+      "ipo:fetch": "node scripts/fetch-open-ipos.js",
+      "ipo:test": "playwright test tests/ipo-fetcher.spec.ts --project=chromium"
+   },
+   "keywords": [],
+   "type": "commonjs",
+   "dependencies": {
+      "node-html-parser": "^9.0.4"
+   },
+   "devDependencies": {
+      "@playwright/test": "^1.64.1",
+      "@types/node": "^26.6.5"
+   }
 }

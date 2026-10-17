@@ -1,0 +1,22 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Generate open mainboard IPO JSON",
+      "type": "npm",
+      "script": "ipo:fetch",
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test IPO JSON fetcher",
+      "type": "npm",
+      "script": "ipo:test",
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

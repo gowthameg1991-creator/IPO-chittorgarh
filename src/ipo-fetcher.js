@@ -18,6 +18,7 @@ const USER_AGENT =
    "IPO-chittorgarh-data-fetcher/1.0 (public IPO data collection)";
 const MAX_JSON_BYTES = 5 * 1024 * 1024;
 const MAX_HTML_BYTES = 4 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 200 * 1024;
 const REQUEST_TIMEOUT_MS = 20000;
 const MAX_RETRIES = 2;
 
@@ -49,7 +50,7 @@ async function fetchPublicResource(
    fetchImpl = globalThis.fetch,
 ) {
    const startUrl = validateSourceUrl(inputUrl);
-   const maxBytes = expectedType === "json" ? MAX_JSON_BYTES : MAX_HTML_BYTES;
+   const maxBytes = { json: MAX_JSON_BYTES, html: MAX_HTML_BYTES, image: MAX_IMAGE_BYTES }[expectedType];
    let lastError;
    for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
       let url = startUrl;
@@ -60,8 +61,11 @@ async function fetchPublicResource(
             redirect: "manual",
             signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
             headers: {
-               accept:
-                  expectedType === "json" ? "application/json" : "text/html",
+               accept: {
+                  json: "application/json",
+                  html: "text/html",
+                  image: "image/png,image/jpeg,image/webp",
+               }[expectedType],
                "user-agent": USER_AGENT,
                ...(url.hostname.endsWith("chittorgarh.com")
                   ? { referer: LISTING_PAGE_URL }
@@ -107,8 +111,11 @@ async function fetchPublicResource(
          );
       }
       const contentType = response.headers.get("content-type") ?? "";
-      const expectedMime =
-         expectedType === "json" ? /application\/json/i : /text\/html/i;
+      const expectedMime = {
+         json: /application\/json/i,
+         html: /text\/html/i,
+         image: /^image\/(?:png|jpeg|webp)\b/i,
+      }[expectedType];
       if (!expectedMime.test(contentType)) {
          throw new Error(
             `Unexpected content type from ${url.origin}${url.pathname}: ${contentType || "(missing)"}.`,
@@ -118,10 +125,26 @@ async function fetchPublicResource(
       return {
          url: url.toString(),
          retrievedAt: new Date().toISOString(),
-         text: body.toString("utf8"),
+         bytes: body,
+         text: expectedType === "image" ? "" : body.toString("utf8"),
       };
    }
    throw lastError ?? new Error("Source request failed without a response.");
+}
+
+// The format comes from the file's magic bytes, never from the response header.
+function imageContentType(bytes) {
+   if (bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
+   if (bytes.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) return "image/jpeg";
+   if (bytes.subarray(0, 4).toString("latin1") === "RIFF" && bytes.subarray(8, 12).toString("latin1") === "WEBP") return "image/webp";
+   return null;
+}
+
+async function fetchPublicImage(inputUrl, fetchImpl = globalThis.fetch) {
+   const response = await fetchPublicResource(inputUrl, "image", fetchImpl);
+   const contentType = imageContentType(response.bytes);
+   if (!contentType) throw new Error(`Unrecognized image format from ${new URL(response.url).pathname}.`);
+   return { contentType, base64: response.bytes.toString("base64") };
 }
 
 async function fetchListingPayload(now, fetchImpl) {
@@ -284,6 +307,11 @@ async function fetchIssue(issue, capturedAt, fetchImpl) {
       });
    if (gmp.unavailableReason)
       unavailableFields.push({ field: "gmp", reason: gmp.unavailableReason });
+   if (!detail.company.logoUrl)
+      unavailableFields.push({
+         field: "company.logo",
+         reason: "No IPO logo image was found on the detail page.",
+      });
    for (const metric of ["Total Income", "Profit After Tax"]) {
       if (
          !detail.financials.derivedCagr.some((entry) => entry.metric === metric)
@@ -316,12 +344,12 @@ async function fetchIssue(issue, capturedAt, fetchImpl) {
          },
          {
             kind: "subscription",
-            url: subscriptionUrl,
+            url: subscription.sourceUrl,
             retrievedAt: subscriptionResponse.retrievedAt ?? null,
          },
          {
             kind: "unofficial-gmp",
-            url: detail.gmpUrl,
+            url: gmp.sourceUrl,
             retrievedAt: gmpResponse.retrievedAt ?? null,
          },
       ],
@@ -375,4 +403,4 @@ async function collectOpenIpos({
    };
 }
 
-module.exports = { collectOpenIpos, fetchPublicResource };
+module.exports = { collectOpenIpos, fetchPublicImage, fetchPublicResource };

@@ -18,7 +18,7 @@ const {
   validateSourceUrl,
 } = require('../src/ipo-data');
 const { resolveOutputDirectory, writeSnapshot } = require('../src/ipo-output');
-const { fetchPublicResource } = require('../src/ipo-fetcher');
+const { collectOpenIpos, fetchPublicImage, fetchPublicResource } = require('../src/ipo-fetcher');
 
 const fixedNow = new Date('2026-10-17T12:00:00.000Z');
 const captureDate = new Date('2026-10-17T06:30:00.000Z');
@@ -73,6 +73,14 @@ test('rejects incomplete listing responses and invalid issue dates', () => {
     totalRecords: 1,
     totalPages: 1,
   }, fixedNow)).toThrow(/Invalid issue dates/);
+});
+
+test('skips announced issues whose dates are not set yet', () => {
+  const payload = listingPayload([
+    listingRow({ name: 'Open Issue', issueId: '101' }),
+    listingRow({ name: 'Undated Issue', issueId: '301', opening: '', closing: '' }),
+  ]);
+  expect(listingRowsForDate(payload, fixedNow).map(issue => issue.name)).toEqual(['Open Issue Ltd.']);
 });
 
 test('normalizes numeric values, price bands, and date boundaries', () => {
@@ -231,4 +239,63 @@ test('writes and re-reads a valid timestamped JSON snapshot', async () => {
 test('parses source timestamps with an explicit IST offset', () => {
   expect(parseDateTimeWithIstOffset('October 16, 2026 5:07:12 PM')).toBe('2026-10-16T17:07:12+05:30');
   expect(parseDateTimeWithIstOffset('not a date')).toBeNull();
+});
+
+test('records the final redirected GMP URL consistently in gmp.sourceUrl and sources[]', async () => {
+  const html = (body: string) => new Response(body, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
+  const fetchImpl = async (url: string) => {
+    if (url.startsWith('https://webnodejs.chittorgarh.com/')) {
+      return new Response(JSON.stringify(listingPayload([listingRow({ name: 'Example', issueId: '501' })])), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }
+    if (url.includes('/ipo/example-ipo/501/')) return html('<a href="https://www.investorgain.com/chr-gmp/example-ipo/501">GMP</a>');
+    if (url.includes('/documents/subscription/501/')) return html('<p>No subscription yet.</p>');
+    if (url === 'https://www.investorgain.com/chr-gmp/example-ipo/501') {
+      return new Response('', { status: 301, headers: { location: '/gmp/example-ipo-gmp/501/' } });
+    }
+    if (url === 'https://www.investorgain.com/gmp/example-ipo-gmp/501/') return html('<p>No GMP table.</p>');
+    throw new Error(`Unexpected fixture URL: ${url}`);
+  };
+  const snapshot = await collectOpenIpos({ now: fixedNow, fetchImpl });
+  const [ipo] = snapshot.openIpos;
+  const gmpSource = ipo.sources.find((source: any) => source.kind === 'unofficial-gmp');
+  const subscriptionSource = ipo.sources.find((source: any) => source.kind === 'subscription');
+  expect(ipo.gmp.sourceUrl).toBe('https://www.investorgain.com/gmp/example-ipo-gmp/501/');
+  expect(gmpSource.url).toBe(ipo.gmp.sourceUrl);
+  expect(subscriptionSource.url).toBe(ipo.subscription.sourceUrl);
+});
+
+test('extracts the company logo URL from the IPO detail page and ignores unrelated images', () => {
+  const issue = listingRowsForDate(listingPayload([listingRow({ name: 'Example', issueId: '601' })]), fixedNow)[0];
+  const page = (images: string) => `<html><body><h1>Example IPO</h1>${images}</body></html>`;
+  const logo = '<img src="https://www.chittorgarh.net/images/ipo/example-logo.png" alt="Example IPO Logo" width="225">';
+  const decoy = '<img src="https://www.chittorgarh.net//images/ipo/prostocks-logo-small.png" alt="ProStocks Logo">';
+  expect(parseDetailHtml(page(decoy + logo), issue).company.logoUrl).toBe('https://www.chittorgarh.net/images/ipo/example-logo.png');
+  expect(parseDetailHtml(page(decoy), issue).company.logoUrl).toBeNull();
+  expect(parseDetailHtml(page('<img src="https://attacker.example/x.png" alt="Example IPO Logo">'), issue).company.logoUrl).toBeNull();
+  expect(parseDetailHtml(page('<img src="https://www.chittorgarh.net/images/ipo/x.svg" alt="Example IPO Logo">'), issue).company.logoUrl).toBeNull();
+});
+
+test('allows only raster IPO logo images on the Chittorgarh image path', () => {
+  expect(validateSourceUrl('https://www.chittorgarh.net/images/ipo/jio-platform-logo.png').pathname).toBe('/images/ipo/jio-platform-logo.png');
+  expect(validateSourceUrl('https://www.chittorgarh.net/images/ipo/paras-healthcare-logo.jpeg').pathname).toContain('.jpeg');
+  expect(() => validateSourceUrl('https://www.chittorgarh.net/images/ipo/logo.svg')).toThrow(/allowlist/);
+  expect(() => validateSourceUrl('https://www.chittorgarh.net/images/other/logo.png')).toThrow(/allowlist/);
+  expect(() => validateSourceUrl('https://www.chittorgarh.com/images/ipo/logo.png')).toThrow(/allowlist/);
+});
+
+test('fetchPublicImage returns verified raster bytes and rejects unsafe responses', async () => {
+  const url = 'https://www.chittorgarh.net/images/ipo/example-logo.png';
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+  const respond = (body: Buffer, contentType: string) => async () => new Response(body, { status: 200, headers: { 'content-type': contentType } });
+
+  const image = await fetchPublicImage(url, respond(png, 'image/png'));
+  expect(image.contentType).toBe('image/png');
+  expect(image.base64).toBe(png.toString('base64'));
+
+  await expect(fetchPublicImage(url, respond(png, 'text/html'))).rejects.toThrow(/content type/i);
+  await expect(fetchPublicImage(url, respond(Buffer.from('<svg onload="x()"/>'), 'image/png'))).rejects.toThrow(/image format/i);
+  await expect(fetchPublicImage(url, respond(Buffer.concat([png, Buffer.alloc(200 * 1024)]), 'image/png'))).rejects.toThrow(/byte limit/);
 });

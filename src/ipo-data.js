@@ -148,6 +148,8 @@ function parseApiListingResponse(payload) {
     if (!link || !name) {
       throw new Error('Chittorgarh listing row is missing a company detail link.');
     }
+    // Announced IPOs with no dates yet are not open or closing today; skip, don't fail the snapshot.
+    if (!cleanText(row['Opening Date']) && !cleanText(row['Closing Date'])) return [];
     const openingDate = parseIndianDate(row['Opening Date']);
     const closingDate = parseIndianDate(row['Closing Date']);
     if (!openingDate || !closingDate) {
@@ -359,6 +361,7 @@ function parseDetailHtml(html, listingIssue) {
       sector: null,
       description,
       profileUpdatedText: aboutContainerUpdatedText(root),
+      logoUrl: getLogoUrl(root),
     },
     financials: parseFinancials(root),
     kpis: parseKpis(root),
@@ -382,6 +385,19 @@ function getGmpUrl(root) {
   const url = new URL(link.getAttribute('href'), BASE_URL);
   validateSourceUrl(url);
   return url.toString();
+}
+
+function getLogoUrl(root) {
+  const image = root.querySelectorAll('img').find(candidate => /\bIPO Logo\s*$/i.test(candidate.getAttribute('alt') ?? ''));
+  const source = image?.getAttribute('src');
+  if (!source) return null;
+  try {
+    const url = new URL(source, BASE_URL);
+    validateSourceUrl(url);
+    return url.toString();
+  } catch {
+    return null;
+  }
 }
 
 function parseSubscriptionHtml(html) {
@@ -481,6 +497,8 @@ function validateSourceUrl(input) {
     (url.hostname === 'www.chittorgarh.com' && /^\/ipo\/[a-z0-9-]+\/\d+\/?$/i.test(path)) ||
     (url.hostname === 'webnodejs.chittorgarh.com' && /^\/cloud\/report\/data-read\/82\/\d+\/10\/\d{4}\/\d{4}-\d{2}\/0\/mainboard\/0$/.test(path)) ||
     (url.hostname === 'www.chittorgarh.net' && /^\/documents\/subscription\/\d+\/details\.html$/.test(path)) ||
+    // Raster logos only: SVG can carry scripts.
+    (url.hostname === 'www.chittorgarh.net' && /^\/images\/ipo\/[a-z0-9._-]+\.(?:png|jpe?g|webp)$/i.test(path)) ||
     (url.hostname === 'www.investorgain.com' && /^\/(?:chr-gmp|gmp)\/[a-z0-9-]+\/\d+\/?$/i.test(path));
   if (!allowed) throw new Error(`Source URL is outside the approved host/path allowlist: ${url.origin}${path}`);
   return url;

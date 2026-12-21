@@ -1,0 +1,830 @@
+{
+  "schemaVersion": "1.0",
+  "capturedAt": "2026-10-23T10:14:36.436Z",
+  "capturedAtIst": "2026-10-23T15:44:36+05:30",
+  "timezone": "Asia/Kolkata",
+  "sources": [
+    {
+      "kind": "mainboard-listing",
+      "url": "https://www.chittorgarh.com/report/ipo-in-india-list-main-board-sme/82/mainboard/",
+      "dataUrl": "https://webnodejs.chittorgarh.com/cloud/report/data-read/82/1/10/2026/2026-27/0/mainboard/0?search=",
+      "retrievedAt": "2026-10-23T10:14:36.676Z",
+      "rowsRead": 109
+    }
+  ],
+  "openIpos": [
+    {
+      "name": "Paras Healthcare Ltd.",
+      "issueId": "2256",
+      "detailUrl": "https://www.chittorgarh.com/ipo/paras-healthcare-ipo/2256/",
+      "status": "open",
+      "issueDates": {
+        "open": "2026-10-21",
+        "close": "2026-10-23",
+        "listing": "2026-10-28"
+      },
+      "issue": {
+        "priceBand": {
+          "low": 660,
+          "high": 693,
+          "currency": "INR",
+          "raw": "₹660 to ₹693"
+        },
+        "issuePriceInr": null,
+        "faceValueInr": 1,
+        "lotSizeShares": 21,
+        "oneLotAmountInr": 14553,
+        "totalIssueShares": 20923520,
+        "totalIssueSizeInrCrore": 1450,
+        "freshIssueInrCrore": 500,
+        "freshIssueBasis": "reported_by_chittorgarh",
+        "offerForSaleInrCrore": 950,
+        "saleType": "Fresh capital cum OFS",
+        "issueType": "Bookbuilding IPO",
+        "listingAt": "BSE, NSE",
+        "leadManager": "<a href=\"https://www.chittorgarh.com/report/ipo-lead-manager-review/99/all/18/\" title=\"JM Financial Ltd. Lead Manager Review\">JM Financial</a>",
+        "preIssueShares": 100986187,
+        "postIssueShares": 108201194
+      },
+      "gmp": {
+        "amountInr": 1,
+        "percent": 0.14,
+        "asOf": null,
+        "asOfText": "23-Oct 15:02 Sub: 1.38x C",
+        "estimatedListingPriceInr": 694,
+        "estimatedProfitInr": 21,
+        "trend": "Sharp Downward",
+        "history": [
+          {
+            "asOfText": "23-Oct 15:02 Sub: 1.38x C",
+            "asOf": null,
+            "amountInr": 1,
+            "percent": 0.14,
+            "estimatedListingPriceInr": 694,
+            "estimatedProfitInr": 21,
+            "trend": "Sharp Downward"
+          },
+          {
+            "asOfText": "22-Oct 23:37 Sub: 0.36x",
+            "asOf": null,
+            "amountInr": 13,
+            "percent": 1.88,
+            "estimatedListingPriceInr": 706,
+            "estimatedProfitInr": 273,
+            "trend": "Volatile"
+          },
+          {
+            "asOfText": "21-Oct 23:37 Sub: 0.15x O",
+            "asOf": null,
+            "amountInr": 25,
+            "percent": 3.61,
+            "estimatedListingPriceInr": 718,
+            "estimatedProfitInr": 525,
+            "trend": "Volatile"
+          },
+          {
+            "asOfText": "20-Oct 23:37",
+            "asOf": "2026-10-20T23:37:00+05:30",
+            "amountInr": 50,
+            "percent": 7.22,
+            "estimatedListingPriceInr": 743,
+            "estimatedProfitInr": 1050,
+            "trend": "Volatile"
+          },
+          {
+            "asOfText": "19-Oct 23:37",
+            "asOf": "2026-10-19T23:37:00+05:30",
+            "amountInr": 78,
+            "percent": 11.26,
+            "estimatedListingPriceInr": 771,
+            "estimatedProfitInr": 1638,
+            "trend": "Stable"
+          },
+          {
+            "asOfText": "18-Oct 23:37",
+            "asOf": "2026-10-18T23:37:00+05:30",
+            "amountInr": 92,
+            "percent": 13.28,
+            "estimatedListingPriceInr": 785,
+            "estimatedProfitInr": 1932,
+            "trend": "Stable"
+          },
+          {
+            "asOfText": "17-Oct 23:37",
+            "asOf": "2026-10-17T23:37:00+05:30",
+            "amountInr": 96,
+            "percent": 13.85,
+            "estimatedListingPriceInr": 789,
+            "estimatedProfitInr": 2016,
+            "trend": "Stable"
+          },
+          {
+            "asOfText": "16-Oct 23:37",
+            "asOf": "2026-10-16T23:37:00+05:30",
+            "amountInr": 95,
+            "percent": 13.71,
+            "estimatedListingPriceInr": 788,
+            "estimatedProfitInr": 1995,
+            "trend": "Stable"
+          },
+          {
+            "asOfText": "15-Oct 23:37",
+            "asOf": "2026-10-15T23:37:00+05:30",
+            "amountInr": 95,
+            "percent": 13.71,
+            "estimatedListingPriceInr": 788,
+            "estimatedProfitInr": 1995,
+            "trend": "Stable"
+          },
+          {
+            "asOfText": "14-Oct 23:37",
+            "asOf": "2026-10-14T23:37:00+05:30",
+            "amountInr": 83,
+            "percent": 0,
+            "estimatedListingPriceInr": 83,
+            "estimatedProfitInr": 0,
+            "trend": "Initial"
+          }
+        ],
+        "unavailableReason": null,
+        "sourceUrl": "https://www.investorgain.com/gmp/paras-healthcare-ipo-gmp/1728/",
+        "unofficial": true
+      },
+      "subscription": {
+        "totalTimes": 1.8,
+        "totalApplications": 143303,
+        "asOf": "2026-10-23T15:39:48+05:30",
+        "asOfText": "October 23, 2026 3:39:48 PM",
+        "categories": [
+          {
+            "category": "QIB (Ex Anchor)",
+            "subscriptionTimes": 2.32,
+            "sharesOffered": 6277056,
+            "sharesBidFor": 14537481
+          },
+          {
+            "category": "NII",
+            "subscriptionTimes": 0.65,
+            "sharesOffered": 3138528,
+            "sharesBidFor": 2041977
+          },
+          {
+            "category": "bNII (> ₹10L)",
+            "subscriptionTimes": 0.61,
+            "sharesOffered": 2092352,
+            "sharesBidFor": 1274070
+          },
+          {
+            "category": "sNII (< ₹10L)",
+            "subscriptionTimes": 0.73,
+            "sharesOffered": 1046176,
+            "sharesBidFor": 767907
+          },
+          {
+            "category": "Retail",
+            "subscriptionTimes": 1.95,
+            "sharesOffered": 2092352,
+            "sharesBidFor": 4087902
+          }
+        ],
+        "unavailableReason": null,
+        "sourceUrl": "https://www.chittorgarh.net/documents/subscription/2256/details.html"
+      },
+      "company": {
+        "sector": null,
+        "description": "Incorporated in1987, Paras Healthcare Limited is a leading clinical specialty-led hospital platform providing tertiary and quaternary healthcare services across North India, Bihar, and Jharkhand under the \"Paras Health\" brand. The company operates eight hospitals with an aggregate bed capacity of 2,211 beds across Gurugram, Panchkula, Patna, Darbhanga, Kanpur, Udaipur, Ranchi, and Srinagar as of June 30, 2026. It specializes in cardiac sciences, oncology, neurosciences, gastro sciences, orthopedics & sports injury, and renal sciences (CONGOR specialties), which contributed 75.30% of revenue in Fiscal 2026. Paras Healthcare has over 20 years of operating history and follows a balanced growth strategy through mature, emerging, and new hospitals. The company plans to expand its network with a 300-bed hospital in Gurugram and a 500-bed hospital in Ludhiana, increasing total capacity to 3,011 beds by March 2028. As of March 31, 2026, it had 4,670 employees, including 1,084 doctors and 1,937 nurses.",
+        "profileUpdatedText": "Oct 21, 2026"
+      },
+      "financials": {
+        "unit": "INR crore",
+        "periods": [
+          "30 Jun 2026",
+          "31 Mar 2026",
+          "31 Mar 2025",
+          "31 Mar 2024"
+        ],
+        "metrics": {
+          "Assets": [
+            2202.88,
+            2071.14,
+            1810.45,
+            1477.66
+          ],
+          "Total Income": [
+            478.75,
+            1628.78,
+            1314.21,
+            1151.02
+          ],
+          "Profit After Tax": [
+            49.68,
+            43.83,
+            -57.98,
+            -15.33
+          ],
+          "EBITDA": [
+            113.48,
+            335.58,
+            156.46,
+            154.41
+          ],
+          "NET Worth": [
+            444.96,
+            394.94,
+            280.49,
+            338.51
+          ],
+          "Reserves and Surplus": [
+            434.86,
+            384.84,
+            270.73,
+            328.75
+          ],
+          "Total Borrowing": [
+            1429.49,
+            1393.86,
+            1232.12,
+            923.92
+          ],
+          "Amount in ₹ Crore": []
+        },
+        "derivedCagr": [
+          {
+            "metric": "Total Income",
+            "startPeriod": "31 Mar 2024",
+            "endPeriod": "31 Mar 2026",
+            "years": 2,
+            "percent": 18.96,
+            "formula": "(end / start) ^ (1 / years) - 1"
+          }
+        ]
+      },
+      "kpis": {
+        "periods": [
+          "Jun 30, 2026",
+          "Mar 31, 2026"
+        ],
+        "metrics": {
+          "ROE": {
+            "unit": "percent",
+            "values": [
+              {
+                "value": 11.83,
+                "raw": "11.83%"
+              },
+              {
+                "value": 12.98,
+                "raw": "12.98%"
+              }
+            ]
+          },
+          "ROCE": {
+            "unit": "percent",
+            "values": [
+              {
+                "value": 4.23,
+                "raw": "4.23%"
+              },
+              {
+                "value": 10.76,
+                "raw": "10.76%"
+              }
+            ]
+          },
+          "Debt/Equity": {
+            "unit": "source unit",
+            "values": [
+              {
+                "value": 3.21,
+                "raw": "3.21"
+              },
+              {
+                "value": 3.53,
+                "raw": "3.53"
+              }
+            ]
+          },
+          "RoNW": {
+            "unit": "percent",
+            "values": [
+              {
+                "value": 11.83,
+                "raw": "11.83%"
+              },
+              {
+                "value": 12.98,
+                "raw": "12.98%"
+              }
+            ]
+          },
+          "PAT Margin": {
+            "unit": "percent",
+            "values": [
+              {
+                "value": 10.38,
+                "raw": "10.38%"
+              },
+              {
+                "value": 2.69,
+                "raw": "2.69%"
+              }
+            ]
+          },
+          "EBITDA Margin": {
+            "unit": "percent",
+            "values": [
+              {
+                "value": 23.7,
+                "raw": "23.70%"
+              },
+              {
+                "value": 20.6,
+                "raw": "20.60%"
+              }
+            ]
+          },
+          "NAV": {
+            "unit": "INR per share",
+            "values": [
+              {
+                "value": 44.06,
+                "raw": "44.06"
+              },
+              {
+                "value": 39.11,
+                "raw": "39.11"
+              }
+            ]
+          },
+          "P/B (x)": {
+            "unit": "source unit",
+            "values": [
+              {
+                "value": 15.73,
+                "raw": "15.73"
+              },
+              {
+                "value": 17.72,
+                "raw": "17.72"
+              }
+            ]
+          }
+        }
+      },
+      "valuation": {
+        "EPS": {
+          "preIpo": {
+            "value": 4.34,
+            "raw": "4.34"
+          },
+          "postIpo": {
+            "value": 18.37,
+            "raw": "18.37"
+          }
+        },
+        "P/E": {
+          "preIpo": {
+            "value": 159.68,
+            "raw": "159.68"
+          },
+          "postIpo": {
+            "value": 37.72,
+            "raw": "37.72"
+          }
+        },
+        "Market Cap at Offer Price": {
+          "preIpo": {
+            "value": 6998.34,
+            "raw": "₹6,998.34 Cr."
+          },
+          "postIpo": {
+            "value": 7498.34,
+            "raw": "₹7,498.34 Cr."
+          }
+        }
+      },
+      "sources": [
+        {
+          "kind": "ipo-detail",
+          "url": "https://www.chittorgarh.com/ipo/paras-healthcare-ipo/2256/",
+          "retrievedAt": "2026-10-23T10:14:36.836Z"
+        },
+        {
+          "kind": "subscription",
+          "url": "https://www.chittorgarh.net/documents/subscription/2256/details.html",
+          "retrievedAt": "2026-10-23T10:14:36.983Z"
+        },
+        {
+          "kind": "unofficial-gmp",
+          "url": "https://www.investorgain.com/gmp/paras-healthcare-ipo-gmp/1728/",
+          "retrievedAt": "2026-10-23T10:14:37.244Z"
+        }
+      ],
+      "unavailableFields": [
+        {
+          "field": "company.sector",
+          "reason": "Sector is not separately labeled in the IPO detail source."
+        },
+        {
+          "field": "financials.derivedCagr.Profit After Tax",
+          "reason": "Comparable positive full-year values were not available."
+        }
+      ]
+    },
+    {
+      "name": "Jio Platforms Ltd.",
+      "issueId": "3152",
+      "detailUrl": "https://www.chittorgarh.com/ipo/jio-platforms-ipo/3152/",
+      "status": "open",
+      "issueDates": {
+        "open": "2026-10-21",
+        "close": "2026-10-23",
+        "listing": "2026-10-28"
+      },
+      "issue": {
+        "priceBand": {
+          "low": 1065,
+          "high": 1119,
+          "currency": "INR",
+          "raw": "₹1065 to ₹1119"
+        },
+        "issuePriceInr": 1119,
+        "faceValueInr": 10,
+        "lotSizeShares": 12,
+        "oneLotAmountInr": 13428,
+        "totalIssueShares": 270000000,
+        "totalIssueSizeInrCrore": 30213,
+        "freshIssueInrCrore": 30213,
+        "freshIssueBasis": "reported_by_chittorgarh",
+        "offerForSaleInrCrore": null,
+        "saleType": "Fresh capital only",
+        "issueType": "Bookbuilding IPO",
+        "listingAt": "BSE, NSE",
+        "leadManager": "<a href=\"https://www.chittorgarh.com/report/ipo-lead-manager-review/99/all/12/\" title=\"Kotak Mahindra Capital Co.Ltd. Lead Manager Review\">Kotak Mahindra Capital</a>",
+        "preIssueShares": 8939030830,
+        "postIssueShares": 9209030830
+      },
+      "gmp": {
+        "amountInr": 250,
+        "percent": 22.34,
+        "asOf": null,
+        "asOfText": "23-Oct 14:37 Sub: 11.17x C",
+        "estimatedListingPriceInr": 1369,
+        "estimatedProfitInr": 3000,
+        "trend": "Volatile",
+        "history": [
+          {
+            "asOfText": "23-Oct 14:37 Sub: 11.17x C",
+            "asOf": null,
+            "amountInr": 250,
+            "percent": 22.34,
+            "estimatedListingPriceInr": 1369,
+            "estimatedProfitInr": 3000,
+            "trend": "Volatile"
+          },
+          {
+            "asOfText": "22-Oct 23:37 Sub: 5.40x",
+            "asOf": null,
+            "amountInr": 240,
+            "percent": 21.45,
+            "estimatedListingPriceInr": 1359,
+            "estimatedProfitInr": 2880,
+            "trend": "Volatile"
+          },
+          {
+            "asOfText": "21-Oct 23:37 Sub: 3.04x O",
+            "asOf": null,
+            "amountInr": 246,
+            "percent": 21.98,
+            "estimatedListingPriceInr": 1365,
+            "estimatedProfitInr": 2952,
+            "trend": "Volatile"
+          },
+          {
+            "asOfText": "20-Oct 23:37",
+            "asOf": "2026-10-20T23:37:00+05:30",
+            "amountInr": 273,
+            "percent": 24.4,
+            "estimatedListingPriceInr": 1392,
+            "estimatedProfitInr": 3276,
+            "trend": "Strong Upward"
+          },
+          {
+            "asOfText": "19-Oct 23:37",
+            "asOf": "2026-10-19T23:37:00+05:30",
+            "amountInr": 245,
+            "percent": 21.89,
+            "estimatedListingPriceInr": 1364,
+            "estimatedProfitInr": 2940,
+            "trend": "Strong Upward"
+          },
+          {
+            "asOfText": "18-Oct 23:37",
+            "asOf": "2026-10-18T23:37:00+05:30",
+            "amountInr": 250,
+            "percent": 22.34,
+            "estimatedListingPriceInr": 1369,
+            "estimatedProfitInr": 3000,
+            "trend": "Strong Upward"
+          },
+          {
+            "asOfText": "17-Oct 23:37",
+            "asOf": "2026-10-17T23:37:00+05:30",
+            "amountInr": 235,
+            "percent": 21,
+            "estimatedListingPriceInr": 1354,
+            "estimatedProfitInr": 2820,
+            "trend": "Strong Upward"
+          },
+          {
+            "asOfText": "16-Oct 23:37",
+            "asOf": "2026-10-16T23:37:00+05:30",
+            "amountInr": 221,
+            "percent": 19.75,
+            "estimatedListingPriceInr": 1340,
+            "estimatedProfitInr": 2652,
+            "trend": "Strong Upward"
+          },
+          {
+            "asOfText": "15-Oct 23:37",
+            "asOf": "2026-10-15T23:37:00+05:30",
+            "amountInr": 221,
+            "percent": 19.75,
+            "estimatedListingPriceInr": 1340,
+            "estimatedProfitInr": 2652,
+            "trend": "Strong Upward"
+          },
+          {
+            "asOfText": "14-Oct 23:37",
+            "asOf": "2026-10-14T23:37:00+05:30",
+            "amountInr": 206,
+            "percent": 18.41,
+            "estimatedListingPriceInr": 1325,
+            "estimatedProfitInr": 2472,
+            "trend": "Strong Upward"
+          }
+        ],
+        "unavailableReason": null,
+        "sourceUrl": "https://www.investorgain.com/gmp/jio-platforms-ipo-gmp/2306/",
+        "unofficial": true
+      },
+      "subscription": {
+        "totalTimes": 13.9,
+        "totalApplications": 12871043,
+        "asOf": "2026-10-23T15:40:01+05:30",
+        "asOfText": "October 23, 2026 3:40:01 PM",
+        "categories": [
+          {
+            "category": "QIB (Ex Anchor)",
+            "subscriptionTimes": 37.72,
+            "sharesOffered": 49007828,
+            "sharesBidFor": 1848389472
+          },
+          {
+            "category": "NII",
+            "subscriptionTimes": 13.78,
+            "sharesOffered": 36444568,
+            "sharesBidFor": 502265400
+          },
+          {
+            "category": "bNII (> ₹10L)",
+            "subscriptionTimes": 15.85,
+            "sharesOffered": 24296379,
+            "sharesBidFor": 384985692
+          },
+          {
+            "category": "sNII (< ₹10L)",
+            "subscriptionTimes": 9.65,
+            "sharesOffered": 12148189,
+            "sharesBidFor": 117279708
+          },
+          {
+            "category": "Retail",
+            "subscriptionTimes": 2.58,
+            "sharesOffered": 85037326,
+            "sharesBidFor": 219700656
+          },
+          {
+            "category": "Employee",
+            "subscriptionTimes": 2.8,
+            "sharesOffered": 4694836,
+            "sharesBidFor": 13129752
+          },
+          {
+            "category": "Shareholders",
+            "subscriptionTimes": 7.26,
+            "sharesOffered": 22341376,
+            "sharesBidFor": 162297156
+          }
+        ],
+        "unavailableReason": null,
+        "sourceUrl": "https://www.chittorgarh.net/documents/subscription/3152/details.html"
+      },
+      "company": {
+        "sector": null,
+        "description": "Incorporated on November 15, 2019, Jio Platforms Limited is a technology company focused on digital connectivity, digital services and technology-led solutions in India. The Company has developed proprietary digital technology and pan-India connectivity infrastructure to support the delivery of digital services to consumers and businesses. Its subsidiary, Reliance Jio Infocomm Limited, served 533.3 million customers as of June 30, 2026.The Company operates through an integrated technology platform encompassing digital connectivity, consumer applications, enterprise solutions, cloud services, Internet of Things (IoT) and artificial intelligence (AI). Its consumer offerings include mobile and fixed broadband, digital entertainment, cloud storage, virtual PC services and smart home solutions. For businesses, it provides enterprise connectivity, cloud and security solutions, managed services, IoT applications and AI-based solutions. The Company’s proprietary technology capabilities span network infrastructure, device engineering, software, operating systems and digital applications. The Company’s infrastructure includes pan-India 4G and 5G connectivity, fibre connectivity across more than 1,200 facilities and over 100 edge nodes within its networks as of June 30, 2026. Its wireless broadband network covered more than 99% of India’s population. The Company and its subsidiaries had filed 7,220 patent applications, of which 1,043 had been granted, as of June 30, 2026. Its technology initiatives include an indigenous 5G technology stack, proprietary AI platform JioBrain and fixed wireless access technology. The Company also leverages a nationwide distribution network and partnerships to expand access to digital services. As of June 30, 2026, the Company had 27,932 full-time employees and engaged 63,795 personnel on a contract basis. Its workforce includes teams across digital products and technology development, business operations, sales and distribution, customer service, network operations, and corporate functions.",
+        "profileUpdatedText": "Oct 21, 2026"
+      },
+      "financials": {
+        "unit": "INR crore",
+        "periods": [
+          "30 Jun 2026",
+          "31 Mar 2026",
+          "31 Mar 2025",
+          "31 Mar 2024"
+        ],
+        "metrics": {
+          "Assets": [
+            622905.3,
+            615594,
+            581233.8,
+            539580.4
+          ],
+          "Total Income": [
+            40197.9,
+            149759.1,
+            129333,
+            110175.4
+          ],
+          "Profit After Tax": [
+            7764.1,
+            30052.7,
+            26120.3,
+            21434
+          ],
+          "EBITDA": [
+            20864.5,
+            76255.4,
+            64170,
+            54958.7
+          ],
+          "NET Worth": [
+            341778.5,
+            334013.4,
+            304022.4,
+            277866.1
+          ],
+          "Reserves and Surplus": [
+            332839.5,
+            325074.4,
+            295083.4,
+            268927.1
+          ],
+          "Total Borrowing": [
+            61372.2,
+            70781,
+            73060.3,
+            54348.9
+          ],
+          "Amount in ₹ Crore": []
+        },
+        "derivedCagr": [
+          {
+            "metric": "Total Income",
+            "startPeriod": "31 Mar 2024",
+            "endPeriod": "31 Mar 2026",
+            "years": 2,
+            "percent": 16.59,
+            "formula": "(end / start) ^ (1 / years) - 1"
+          },
+          {
+            "metric": "Profit After Tax",
+            "startPeriod": "31 Mar 2024",
+            "endPeriod": "31 Mar 2026",
+            "years": 2,
+            "percent": 18.41,
+            "formula": "(end / start) ^ (1 / years) - 1"
+          }
+        ]
+      },
+      "kpis": {
+        "periods": [
+          "Jun 30, 2026",
+          "Mar 31, 2026"
+        ],
+        "metrics": {
+          "RoNW": {
+            "unit": "percent",
+            "values": [
+              {
+                "value": 2.3,
+                "raw": "2.30%"
+              },
+              {
+                "value": 9.42,
+                "raw": "9.42%"
+              }
+            ]
+          },
+          "PAT Margin": {
+            "unit": "percent",
+            "values": [
+              {
+                "value": 19.82,
+                "raw": "19.82%"
+              },
+              {
+                "value": 20.46,
+                "raw": "20.46%"
+              }
+            ]
+          },
+          "EBITDA Margin": {
+            "unit": "percent",
+            "values": [
+              {
+                "value": 53.26,
+                "raw": "53.26%"
+              },
+              {
+                "value": 51.91,
+                "raw": "51.91%"
+              }
+            ]
+          },
+          "NAV": {
+            "unit": "INR per share",
+            "values": [
+              {
+                "value": 382.34,
+                "raw": "382.34"
+              },
+              {
+                "value": 373.66,
+                "raw": "373.66"
+              }
+            ]
+          },
+          "P/B (x)": {
+            "unit": "source unit",
+            "values": [
+              {
+                "value": 2.93,
+                "raw": "2.93"
+              },
+              {
+                "value": 2.99,
+                "raw": "2.99"
+              }
+            ]
+          }
+        }
+      },
+      "valuation": {
+        "EPS": {
+          "preIpo": {
+            "value": 33.62,
+            "raw": "33.62"
+          },
+          "postIpo": {
+            "value": 33.72,
+            "raw": "33.72"
+          }
+        },
+        "P/E": {
+          "preIpo": {
+            "value": 33.28,
+            "raw": "33.28"
+          },
+          "postIpo": {
+            "value": 33.19,
+            "raw": "33.19"
+          }
+        },
+        "Market Cap at Offer Price": {
+          "preIpo": {
+            "value": 1000277.55,
+            "raw": "₹10,00,277.55 Cr."
+          },
+          "postIpo": {
+            "value": 1030490.55,
+            "raw": "₹10,30,490.55 Cr."
+          }
+        }
+      },
+      "sources": [
+        {
+          "kind": "ipo-detail",
+          "url": "https://www.chittorgarh.com/ipo/jio-platforms-ipo/3152/",
+          "retrievedAt": "2026-10-23T10:14:36.886Z"
+        },
+        {
+          "kind": "subscription",
+          "url": "https://www.chittorgarh.net/documents/subscription/3152/details.html",
+          "retrievedAt": "2026-10-23T10:14:37.002Z"
+        },
+        {
+          "kind": "unofficial-gmp",
+          "url": "https://www.investorgain.com/gmp/jio-platforms-ipo-gmp/2306/",
+          "retrievedAt": "2026-10-23T10:14:37.202Z"
+        }
+      ],
+      "unavailableFields": [
+        {
+          "field": "company.sector",
+          "reason": "Sector is not separately labeled in the IPO detail source."
+        }
+      ]
+    }
+  ]
+}

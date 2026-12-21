@@ -1,0 +1,83 @@
+{
+  "manifest": {
+    "manifestVersion": "handoff-manifest-v1",
+    "runId": "7c63b5e1-7f2b-4e9b-8f22-1b2345678901",
+    "outcome": "failure",
+    "snapshotPath": "snapshots/older-run.json",
+    "snapshotSha256": "e0dad4e58ea5154c56989785afa8f1c3bcfb13878cb360b0cf4e1e10fe33e131",
+    "captureStartedAt": "2026-10-18T06:01:00.000Z",
+    "captureCompletedAt": "2026-10-18T06:01:12.000Z",
+    "completenessEvidence": {
+      "evidenceVersion": "producer-completeness-v1",
+      "producerCompletionConfirmed": false,
+      "pagination": {
+        "totalRecords": 104,
+        "totalPages": 3,
+        "pagesFetched": 1,
+        "rowsRead": 35,
+        "pageMetadataConsistent": false
+      },
+      "openMainboardCandidateCount": 1
+    }
+  },
+  "snapshot": {
+    "schemaVersion": "1.0",
+    "capturedAt": "2026-10-18T05:59:00.000Z",
+    "capturedAtIst": "2026-10-18T11:29:00.000+05:30",
+    "timezone": "Asia/Kolkata",
+    "openIpos": [
+      {
+        "name": "Old synthetic snapshot",
+        "issueId": "00123",
+        "status": "open",
+        "detailUrl": "https://www.chittorgarh.com/ipo/synthetic-alpha-ipo/1234/",
+        "issueDates": {
+          "open": "2026-10-17",
+          "close": "2026-10-20",
+          "listing": null
+        },
+        "gmp": {
+          "percent": 16.2,
+          "amountInr": 42,
+          "asOf": "2026-10-18T06:00:02.000Z",
+          "sourceUrl": "https://www.investorgain.com/ipo/synthetic-alpha-ipo/1234/",
+          "unofficial": true,
+          "unavailableReason": null
+        },
+        "subscription": {
+          "totalTimes": 6.25,
+          "asOf": "2026-10-18T06:00:03.000Z",
+          "sourceUrl": "https://www.chittorgarh.net/ipo/synthetic-alpha-ipo/1234/",
+          "unavailableReason": null
+        },
+        "unavailableFields": [],
+        "sources": [
+          {
+            "kind": "ipo-detail",
+            "url": "https://www.chittorgarh.com/ipo/synthetic-alpha-ipo/1234/",
+            "retrievedAt": "2026-10-18T06:00:02.000Z"
+          },
+          {
+            "kind": "subscription",
+            "url": "https://www.chittorgarh.net/ipo/synthetic-alpha-ipo/1234/",
+            "retrievedAt": "2026-10-18T06:00:03.000Z"
+          },
+          {
+            "kind": "unofficial-gmp",
+            "url": "https://www.investorgain.com/ipo/synthetic-alpha-ipo/1234/",
+            "retrievedAt": "2026-10-18T06:00:02.000Z"
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "kind": "mainboard-listing",
+        "url": "https://www.chittorgarh.com/ipo/ipo_dashboard.asp",
+        "dataUrl": "https://webnodejs.chittorgarh.com/ipo/ipo_dashboard.asp",
+        "retrievedAt": "2026-10-18T06:00:04.000Z",
+        "rowsRead": 42
+      }
+    ]
+  }
+}

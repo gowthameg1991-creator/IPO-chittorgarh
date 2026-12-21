@@ -1,8 +1,6 @@
 # IPO-chittorgarh data fetcher
 
-Project for collecting currently open Indian mainboard IPO facts from public Chittorgarh pages into JSON for later review and image creation.
-
-**Status:** standalone generator and deterministic tests are implemented. The active n8n workflow has not been modified.
+Collects open Indian mainboard IPO data from Chittorgarh and prepares IPO Watch image reports for n8n.
 
 ## Project documents
 
@@ -29,6 +27,18 @@ Alternatively, open the Command Palette (`Ctrl+Shift+P`), choose **Tasks: Run Ta
 
 Run the deterministic checks with `npm run ipo:test`.
 
-### n8n
+### IPO Watch publisher
 
-The generator accepts the fixed `/ipo-output` directory for a future container invocation, but it is not yet connected to n8n. The existing IPO workflow is active and already has a daily 12:00 IST trigger. Wiring it requires a read-only source mount, separate writable output mount, enabling Execute Command (blocked by default), and changing the active workflow. Those shared changes are deferred until separately reviewed and approved.
+The [publisher sidecar](integration/src/report-server.js) serves `/report` and `/render` to n8n. A Mainboard IPO qualifies when it closes on the report date in India, has at least three InvestorGain flames and has total subscription above 5×. Gotenberg turns the rendered HTML into a 1080 × 1350 PNG.
+
+From the repository root, start a local copy in PowerShell:
+
+```powershell
+$env:SCRAPER_ROOT = (Get-Location).Path
+$env:HOST = '127.0.0.1'
+node integration/src/report-server.js
+```
+
+Run the publisher tests with `node --test integration/tests/*.test.js`. The production container mounts the workspace's sibling `integration` directory. Keep the versioned publisher files aligned with that deployment source.
+
+[HTML sample](design/IPO-Watch-Gowthamora-HTML-Sample.html) · [PNG sample](design/IPO-Watch-Gowthamora-Bright-Sample.png)

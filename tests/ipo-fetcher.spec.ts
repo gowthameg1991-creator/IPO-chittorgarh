@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const {
+  INVESTORGAIN_RATING_URL,
   buildListingApiUrl,
   isIssueOpen,
   listingRowsForDate,
@@ -92,6 +93,27 @@ test('normalizes numeric values, price bands, and date boundaries', () => {
   expect(isIssueOpen('2026-10-15', '2026-10-19', fixedNow)).toBe(true);
   expect(isIssueOpen('2026-10-18', '2026-10-19', fixedNow)).toBe(false);
   expect(isIssueOpen('2026-10-15', '2026-10-16', fixedNow)).toBe(false);
+});
+
+test('uses the one-lot retail row and the structured listing date when the older fields are blank', () => {
+  const row = listingRow({ name: 'Example', issueId: '501' });
+  const payload = listingPayload([{
+    ...row,
+    'Listing Date': '',
+    '~ListingDate': '2026-10-23T00:00:00.000Z',
+  }]);
+  const [issue] = listingRowsForDate(payload, fixedNow);
+  const html = `<table><thead><tr><th>Application</th><th>Lots</th><th>Shares</th><th>Amount</th></tr></thead>
+    <tbody><tr><td>Retail (Max)</td><td>13</td><td>455</td><td>₹50,050</td></tr>
+    <tr><td>Retail (Min)</td><td>1</td><td>35</td><td>₹3,850</td></tr></tbody></table>`;
+  const result = parseDetailHtml(html, issue);
+  expect(result.issue.lotSizeShares).toBe(35);
+  expect(result.issue.oneLotAmountInr).toBe(3850);
+  expect(result.issueDates.listing).toBe('2026-10-23');
+  expect(parseDetailHtml(html.replace('<td>1</td>', '<td>2</td>'), issue).issue.lotSizeShares).toBeNull();
+  expect(parseDetailHtml(html, {
+    ...issue, listingDatesRaw: { listing: '', structuredListing: '2026-02-30T00:00:00.000Z' },
+  }).issueDates.listing).toBeNull();
 });
 
 test('extracts issue terms, financials, derived full-year CAGRs, KPI, and valuation metrics', () => {
@@ -267,6 +289,29 @@ test('records the final redirected GMP URL consistently in gmp.sourceUrl and sou
   expect(subscriptionSource.url).toBe(ipo.subscription.sourceUrl);
 });
 
+test('matches the InvestorGain report without requiring a GMP link on the IPO detail page', async () => {
+  const html = (body: string) => new Response(body, { headers: { 'content-type': 'text/html' } });
+  const fixtureRow = (score: string, close: string) => `<tr><td><a href="/gmp/example-ipo/987/">Example</a>
+    <span class="badge">IPO</span><span class="badge">CT</span></td><td>${score}</td><td>${close}</td></tr>`;
+  const fetchImpl = async (url: string) => {
+    if (url.startsWith('https://webnodejs.chittorgarh.com/')) {
+      return Response.json(listingPayload([listingRow({ name: 'Example', issueId: '501', closing: '17-Oct-2026' })]));
+    }
+    if (url === INVESTORGAIN_RATING_URL) return html(`<table id="reportTable"><thead>
+      <tr><th>Name▲▼</th><th>&#128293;Rating▲▼</th><th>Close</th></tr></thead><tbody>
+      ${fixtureRow('&#128293;'.repeat(3), '17-Oct')}${fixtureRow('&#128293;'.repeat(5), '16-Oct')}
+      </tbody></table>`);
+    if (url.includes('/ipo/example-ipo/501/')) return html('<h1>Example IPO</h1>');
+    if (url.includes('/documents/subscription/501/')) return html('<p>No subscription yet.</p>');
+    throw new Error(`Unexpected fixture URL: ${url}`);
+  };
+  const snapshot = await collectOpenIpos({ now: fixedNow, fetchImpl, useInvestorGainRating: true });
+  expect(snapshot.schemaVersion).toBe('1.1');
+  expect(snapshot.openIpos[0].investorGainRating).toBe(3);
+  expect(snapshot.openIpos[0]).not.toHaveProperty('gmp');
+  expect(snapshot.sources[1]).toMatchObject({ kind: 'investorgain-rating', url: INVESTORGAIN_RATING_URL });
+});
+
 test('extracts the company logo URL from the IPO detail page and ignores unrelated images', () => {
   const issue = listingRowsForDate(listingPayload([listingRow({ name: 'Example', issueId: '601' })]), fixedNow)[0];
   const page = (images: string) => `<html><body><h1>Example IPO</h1>${images}</body></html>`;
@@ -276,6 +321,11 @@ test('extracts the company logo URL from the IPO detail page and ignores unrelat
   expect(parseDetailHtml(page(decoy), issue).company.logoUrl).toBeNull();
   expect(parseDetailHtml(page('<img src="https://attacker.example/x.png" alt="Example IPO Logo">'), issue).company.logoUrl).toBeNull();
   expect(parseDetailHtml(page('<img src="https://www.chittorgarh.net/images/ipo/x.svg" alt="Example IPO Logo">'), issue).company.logoUrl).toBeNull();
+  const optimized = (url: string) => `<img src="/_next/image/?url=${encodeURIComponent(url)}&amp;w=384&amp;q=75" alt="Example IPO Logo">`;
+  const safeUrl = 'https://www.chittorgarh.net/images/ipo/example-logo.png';
+  expect(parseDetailHtml(page(optimized(safeUrl)), issue).company.logoUrl).toBe(safeUrl);
+  expect(parseDetailHtml(page(optimized('https://example.org/images/ipo/example-logo.png')), issue).company.logoUrl).toBeNull();
+  expect(parseDetailHtml(page(optimized('https://www.chittorgarh.net/images/ipo/example-logo.svg')), issue).company.logoUrl).toBeNull();
 });
 
 test('allows only raster IPO logo images on the Chittorgarh image path', () => {

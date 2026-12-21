@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0",
+  "capturedAt": "2026-10-18T06:00:00.123Z",
+  "capturedAtIst": "2026-10-18T11:30:00+05:30",
+  "timezone": "Asia/Kolkata",
+  "sources": [
+    {
+      "kind": "mainboard-listing",
+      "url": "https://www.chittorgarh.com/report/ipo-in-india-list-main-board-sme/82/mainboard/",
+      "dataUrl": "https://webnodejs.chittorgarh.com/cloud/report/data-read/82/1/10/2026/2026-27/0/mainboard/0?search=",
+      "retrievedAt": "2026-10-18T06:00:01.000Z",
+      "rowsRead": 42
+    }
+  ],
+  "openIpos": [
+    {
+      "name": "Synthetic Medical Technologies Ltd.",
+      "issueId": "0002550",
+      "detailUrl": "https://www.chittorgarh.com/ipo/synthetic-medical-technologies-ipo/2550/",
+      "status": "open",
+      "issueDates": {
+        "open": "2026-10-15",
+        "close": "2026-10-19",
+        "listing": "2026-10-23"
+      },
+      "gmp": {
+        "amountInr": 42,
+        "percent": 12.21,
+        "asOf": "2026-10-18T10:00:00+05:30",
+        "asOfText": "October 18, 2026 10:00:00 AM",
+        "estimatedListingPriceInr": 386,
+        "estimatedProfitInr": 1806,
+        "history": [],
+        "sourceUrl": "https://www.investorgain.com/chr-gmp/synthetic-medical-technologies-ipo/2550/",
+        "unofficial": true,
+        "unavailableReason": null
+      },
+      "subscription": {
+        "totalTimes": 5.25,
+        "totalApplications": 100000,
+        "asOf": "2026-10-18T10:05:00+05:30",
+        "asOfText": "October 18, 2026 10:05:00 AM",
+        "categories": [],
+        "unavailableReason": null,
+        "sourceUrl": "https://www.chittorgarh.net/documents/subscription/2550/details.html"
+      },
+      "sources": [
+        {
+          "kind": "ipo-detail",
+          "url": "https://www.chittorgarh.com/ipo/synthetic-medical-technologies-ipo/2550/",
+          "retrievedAt": "2026-10-18T06:00:02.000Z"
+        },
+        {
+          "kind": "subscription",
+          "url": "https://www.chittorgarh.net/documents/subscription/2550/details.html",
+          "retrievedAt": "2026-10-18T06:00:03.000Z"
+        },
+        {
+          "kind": "unofficial-gmp",
+          "url": "https://www.investorgain.com/chr-gmp/synthetic-medical-technologies-ipo/2550/",
+          "retrievedAt": "2026-10-18T06:00:04.000Z"
+        }
+      ],
+      "unavailableFields": []
+    }
+  ]
+}

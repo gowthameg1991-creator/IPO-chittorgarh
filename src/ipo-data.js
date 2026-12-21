@@ -7,6 +7,7 @@ const LISTING_PAGE_URL = 'https://www.chittorgarh.com/report/ipo-in-india-list-m
 const BASE_URL = 'https://www.chittorgarh.com';
 const API_BASE_URL = 'https://webnodejs.chittorgarh.com';
 const SUBSCRIPTION_BASE_URL = 'https://www.chittorgarh.net';
+const INVESTORGAIN_RATING_URL = 'https://www.investorgain.com/report/ipo-gmp-live/331/';
 const MONTHS = {
   jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
   apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7,
@@ -96,6 +97,15 @@ function parseHumanDate(value) {
   return formatIsoDate({ year, month, day });
 }
 
+function parseListingDate(value) {
+  const text = cleanText(value);
+  const iso = /^(\d{4})-(\d{2})-(\d{2})(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)?$/.exec(text);
+  if (!iso) return parseIndianDate(text) ?? parseHumanDate(text);
+  const date = new Date(`${iso[1]}-${iso[2]}-${iso[3]}T00:00:00Z`);
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== text.slice(0, 10)) return null;
+  return text.slice(0, 10);
+}
+
 function isIssueOpen(openDate, closeDate, now = new Date()) {
   const today = formatIsoDate(getIstDateParts(now));
   return Boolean(openDate && closeDate && openDate <= today && today <= closeDate);
@@ -170,6 +180,7 @@ function parseApiListingResponse(payload) {
         open: cleanText(row['Opening Date']),
         close: cleanText(row['Closing Date']),
         listing: cleanText(row['Listing Date']) || null,
+        structuredListing: cleanText(row['~ListingDate']) || null,
       },
       listing: {
         issueCategory: cleanText(row['Issue Category']),
@@ -310,13 +321,26 @@ function parseCompanyDescription(root) {
     .slice(0, 5);
 }
 
+function parseRetailLotShares(root) {
+  const table = findTableByFirstHeader(root, 'Application');
+  if (!table) return null;
+  const [header, ...rows] = tableRows(table);
+  const labels = header.map(normalizeLabel);
+  const lotsIndex = labels.indexOf('lots');
+  const sharesIndex = labels.indexOf('shares');
+  if (lotsIndex < 0 || sharesIndex < 0) return null;
+  const retail = rows.find(row => normalizeLabel(row[0]) === 'retail (min)' && row[lotsIndex] === '1');
+  const shares = parseNumericValue(retail?.[sharesIndex]);
+  return Number.isInteger(shares) && shares > 0 ? shares : null;
+}
+
 function parseDetailHtml(html, listingIssue) {
   const root = parse(html);
   const labeledValues = rowsToLabeledValues(root);
   const get = label => labeledValues.get(normalizeLabel(label)) ?? null;
   const priceBandText = get('Price Band');
   const priceBand = parsePriceBand(priceBandText ?? listingIssue.listing.issuePriceRaw ?? '');
-  const lotSizeShares = parseNumericValue(get('Lot Size'));
+  const lotSizeShares = parseNumericValue(get('Lot Size')) ?? parseRetailLotShares(root);
   const oneLotAmountInr = lotSizeShares !== null && priceBand.high !== null
     ? Number((lotSizeShares * priceBand.high).toFixed(2))
     : null;
@@ -333,9 +357,9 @@ function parseDetailHtml(html, listingIssue) {
     issueDates: {
       open: listingIssue.issueDates.open,
       close: listingIssue.issueDates.close,
-      listing: parseHumanDate(cleanText(get('Listing Date')) || '')
-        ?? listingIssue.listingDatesRaw.listing
-        ?? null,
+      listing: parseListingDate(get('Listing Date'))
+        ?? parseListingDate(listingIssue.listingDatesRaw.listing)
+        ?? parseListingDate(listingIssue.listingDatesRaw.structuredListing),
     },
     issue: {
       priceBand,
@@ -392,7 +416,13 @@ function getLogoUrl(root) {
   const source = image?.getAttribute('src');
   if (!source) return null;
   try {
-    const url = new URL(source, BASE_URL);
+    let url = new URL(source, BASE_URL);
+    if (url.origin === BASE_URL && /^\/_next\/image\/?$/.test(url.pathname)) {
+      const original = url.searchParams.get('url');
+      if (!original) return null;
+      url = new URL(original);
+    }
+    if (url.hostname !== 'www.chittorgarh.net' || !url.pathname.startsWith('/images/ipo/')) return null;
     validateSourceUrl(url);
     return url.toString();
   } catch {
@@ -487,6 +517,41 @@ function parsePercent(value) {
   return Number.isFinite(number) ? number : null;
 }
 
+function parseInvestorGainRatings(html) {
+  const table = parse(html).querySelector('#reportTable');
+  const headers = table?.querySelectorAll('thead th').map(header => textFromCell(header).replace(/[▲▼]/g, '')) ?? [];
+  const nameIndex = headers.indexOf('Name');
+  const ratingIndex = headers.findIndex(label => /^\u{1F525}\s*Rating$/u.test(label));
+  const closeIndex = headers.indexOf('Close');
+  if ([nameIndex, ratingIndex, closeIndex].includes(-1)) {
+    throw new Error('InvestorGain rating table is missing the Name, Rating or Close column.');
+  }
+
+  const ratings = new Map();
+  for (const row of table.querySelectorAll('tbody tr')) {
+    const cells = row.querySelectorAll('td');
+    const nameCell = cells[nameIndex];
+    const badges = nameCell?.querySelectorAll('.badge').map(textFromCell) ?? [];
+    if (!badges.includes('IPO') || !badges.some(badge => badge === 'O' || badge === 'CT')) continue;
+    const href = nameCell.querySelector('a')?.getAttribute('href') ?? '';
+    const slug = /^\/(?:gmp|ipo)\/([a-z0-9-]+)\/\d+\/?$/i.exec(href)?.[1]?.toLowerCase();
+    const close = textFromCell(cells[closeIndex]).toLowerCase().replace(/^0(?=\d-)/, '');
+    const value = cells[ratingIndex] && textFromCell(cells[ratingIndex]).replace(/\s/g, '');
+    if (!slug || !close) continue;
+    const key = `${slug}:${close}`;
+    const valid = value !== undefined && /^(?:\u{1F525}){0,5}$/u.test(value);
+    ratings.set(key, valid && !ratings.has(key) ? Array.from(value).length : null);
+  }
+  return ratings;
+}
+
+function matchInvestorGainRating(issue, ratings) {
+  const slug = new URL(issue.detailUrl).pathname.split('/')[2].toLowerCase();
+  const [, month, day] = issue.issueDates.close.split('-').map(Number);
+  const shortMonth = Object.keys(MONTHS).find(key => key.length === 3 && MONTHS[key] === month);
+  return ratings.get(`${slug}:${day}-${shortMonth}`) ?? null;
+}
+
 function validateSourceUrl(input) {
   const url = input instanceof URL ? input : new URL(input);
   if (url.protocol !== 'https:' || url.username || url.password || url.port) {
@@ -499,6 +564,7 @@ function validateSourceUrl(input) {
     (url.hostname === 'www.chittorgarh.net' && /^\/documents\/subscription\/\d+\/details\.html$/.test(path)) ||
     // Raster logos only: SVG can carry scripts.
     (url.hostname === 'www.chittorgarh.net' && /^\/images\/ipo\/[a-z0-9._-]+\.(?:png|jpe?g|webp)$/i.test(path)) ||
+    url.href === INVESTORGAIN_RATING_URL ||
     (url.hostname === 'www.investorgain.com' && /^\/(?:chr-gmp|gmp)\/[a-z0-9-]+\/\d+\/?$/i.test(path));
   if (!allowed) throw new Error(`Source URL is outside the approved host/path allowlist: ${url.origin}${path}`);
   return url;
@@ -517,6 +583,7 @@ module.exports = {
   API_BASE_URL,
   BASE_URL,
   IST_TIME_ZONE,
+  INVESTORGAIN_RATING_URL,
   LISTING_PAGE_URL,
   SUBSCRIPTION_BASE_URL,
   buildListingApiUrl,
@@ -528,10 +595,12 @@ module.exports = {
   isIssueOpen,
   parseHumanDate,
   listingRowsForDate,
+  matchInvestorGainRating,
   parseApiListingResponse,
   parseDateTimeWithIstOffset,
   parseDetailHtml,
   parseGmpHtml,
+  parseInvestorGainRatings,
   parseIndianDate,
   parseNumericValue,
   parsePriceBand,

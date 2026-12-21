@@ -2,13 +2,17 @@
 
 const {
    IST_TIME_ZONE,
+   INVESTORGAIN_RATING_URL,
    LISTING_PAGE_URL,
    buildListingApiUrl,
    formatIstDateTime,
-   getGmpUrl,
+   formatIsoDate,
+   getIstDateParts,
    listingRowsForDate,
+   matchInvestorGainRating,
    parseDetailHtml,
    parseGmpHtml,
+   parseInvestorGainRatings,
    parseSubscriptionHtml,
    parseSubscriptionUrl,
    validateSourceUrl,
@@ -244,14 +248,14 @@ async function optionalPage(url, type, issueName, fetchImpl) {
    }
 }
 
-async function fetchIssue(issue, capturedAt, fetchImpl) {
+async function fetchIssue(issue, capturedAt, fetchImpl, ratingReport) {
    const detailResponse = await fetchPublicResource(
       issue.detailUrl,
       "html",
       fetchImpl,
    );
    const detail = parseDetailHtml(detailResponse.text, issue);
-   if (!detail.gmpUrl) {
+   if (!ratingReport && !detail.gmpUrl) {
       throw new Error(
          `No Chittorgarh-linked GMP source was found on the IPO detail page for ${issue.name}.`,
       );
@@ -259,7 +263,7 @@ async function fetchIssue(issue, capturedAt, fetchImpl) {
    const subscriptionUrl = extractSubscriptionSource(issue.issueId);
    const [subscriptionResponse, gmpResponse] = await Promise.all([
       optionalPage(subscriptionUrl, "html", issue.name, fetchImpl),
-      optionalPage(detail.gmpUrl, "html", issue.name, fetchImpl),
+      ratingReport ? null : optionalPage(detail.gmpUrl, "html", issue.name, fetchImpl),
    ]);
 
    let subscription;
@@ -280,7 +284,9 @@ async function fetchIssue(issue, capturedAt, fetchImpl) {
          sourceUrl: subscriptionResponse.url,
       };
    }
-   if ("unavailableReason" in gmpResponse) {
+   if (!gmpResponse) {
+      gmp = null;
+   } else if ("unavailableReason" in gmpResponse) {
       gmp = makeUnavailable(gmpResponse.unavailableReason, detail.gmpUrl);
    } else {
       gmp = {
@@ -305,7 +311,7 @@ async function fetchIssue(issue, capturedAt, fetchImpl) {
          field: "subscription",
          reason: subscription.unavailableReason,
       });
-   if (gmp.unavailableReason)
+   if (gmp?.unavailableReason)
       unavailableFields.push({ field: "gmp", reason: gmp.unavailableReason });
    if (!detail.company.logoUrl)
       unavailableFields.push({
@@ -330,7 +336,9 @@ async function fetchIssue(issue, capturedAt, fetchImpl) {
       status: "open",
       issueDates: detail.issueDates,
       issue: detail.issue,
-      gmp,
+      ...(ratingReport ? {
+         investorGainRating: matchInvestorGainRating(issue, ratingReport.ratings),
+      } : { gmp }),
       subscription,
       company: detail.company,
       financials: detail.financials,
@@ -347,11 +355,11 @@ async function fetchIssue(issue, capturedAt, fetchImpl) {
             url: subscription.sourceUrl,
             retrievedAt: subscriptionResponse.retrievedAt ?? null,
          },
-         {
+         ...(gmp ? [{
             kind: "unofficial-gmp",
             url: gmp.sourceUrl,
             retrievedAt: gmpResponse.retrievedAt ?? null,
-         },
+         }] : []),
       ],
       unavailableFields,
    };
@@ -378,15 +386,28 @@ async function mapWithConcurrency(items, concurrency, mapper) {
 async function collectOpenIpos({
    now = new Date(),
    fetchImpl = globalThis.fetch,
+   useInvestorGainRating = false,
 } = {}) {
    const capturedAt = now.toISOString();
    const listing = await fetchListingPayload(now, fetchImpl);
    const openIssues = listingRowsForDate(listing.payload, now);
+   let ratingReport = null;
+   if (useInvestorGainRating) {
+      const reportDate = formatIsoDate(getIstDateParts(now));
+      ratingReport = { ratings: new Map(), source: null };
+      if (openIssues.some(issue => issue.issueDates.close === reportDate)) {
+         const response = await fetchPublicResource(INVESTORGAIN_RATING_URL, "html", fetchImpl);
+         ratingReport = {
+            ratings: parseInvestorGainRatings(response.text),
+            source: { kind: "investorgain-rating", url: response.url, retrievedAt: response.retrievedAt },
+         };
+      }
+   }
    const openIpos = await mapWithConcurrency(openIssues, 2, (issue) =>
-      fetchIssue(issue, now, fetchImpl),
+      fetchIssue(issue, now, fetchImpl, ratingReport),
    );
    return {
-      schemaVersion: "1.0",
+      schemaVersion: useInvestorGainRating ? "1.1" : "1.0",
       capturedAt,
       capturedAtIst: formatIstDateTime(now),
       timezone: IST_TIME_ZONE,
@@ -398,6 +419,7 @@ async function collectOpenIpos({
             retrievedAt: listing.source.retrievedAt,
             rowsRead: listing.payload.reportTableData.length,
          },
+         ...(ratingReport?.source ? [ratingReport.source] : []),
       ],
       openIpos,
    };

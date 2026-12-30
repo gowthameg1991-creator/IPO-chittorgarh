@@ -85,7 +85,7 @@ test('shows the InvestorGain flame rating below each rated IPO name', () => {
   const older = ipo('Older issue');
   for (const items of [[rated], [rated, older]]) {
     const [page] = renderPages(report(items));
-    assert.match(page.html, /Carlsberg India IPO<\/div>(?:<\/div>)?\s*<div class="rating" role="img" aria-label="InvestorGain rating: 3 out of 5 flames">/);
+    assert.match(page.html, /Carlsberg India IPO<\/div>(?:<\/div>)?\s*<div class="badges"><div class="rating" role="img" aria-label="InvestorGain rating: 3 out of 5 flames">/);
     assert.equal((page.html.match(/class="flame filled"/g) ?? []).length, 3);
     assert.equal((page.html.match(/class="flame empty"/g) ?? []).length, 2);
   }
@@ -100,4 +100,10 @@ test('renders the embedded logo when present and initials otherwise', () => {
   const [single] = renderPages(report([ipo('Jio Platforms Ltd.', { logoDataUri: uri })]));
   assert.match(single.html, /<img class="logo-img"/);
   assert.doesNotMatch(renderPages(report([ipo('X', { logoDataUri: 'javascript:alert(1)' }), ipo('Y')]))[0].html, /javascript:/);
+});
+
+test('shows the rule score beside the rating, and none for reports without one', () => {
+  const [page] = renderPages(report([ipo('A', { investorGainRating: 3, score: { passed: 4, total: 5 } }), ipo('B')]));
+  assert.match(page.html, /3\/5<\/span><\/div>\s*<\/div><div class="rating score"><div class="rating-label">Rule score<\/div><div class="score-value">4\/5/);
+  assert.equal((page.html.match(/class="score-value"/g) ?? []).length, 1);
 });

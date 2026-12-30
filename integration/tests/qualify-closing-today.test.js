@@ -211,3 +211,16 @@ test('passes the source logo URL through and leaves it null when missing', () =>
   assert.equal(withLogo.logoUrl, url);
   assert.equal(without.logoUrl, null);
 });
+
+test('rule score uses the latest 31 March KPIs and leaves missing values out of the total', () => {
+  const candidate = ipo({ issueId: '1', categories: [{ category: 'QIB (Ex Anchor)', subscriptionTimes: 10 }] });
+  candidate.financials = { derivedCagr: [{ metric: 'Total Income', percent: 14.9 }] };
+  candidate.kpis = {
+    periods: ['Mar 31, 2025', 'Sep 30, 2026', 'Mar 31, 2026'],
+    metrics: { ROE: { values: [{ value: 40 }, { value: 40 }, { value: 8 }] }, 'Debt/Equity': { values: [{ value: 3 }, { value: 3 }, { value: 1 }] } },
+  };
+  candidate.valuation = { 'P/E': { preIpo: { value: 50 }, postIpo: { value: 30 } } };
+  const [record] = qualifyClosingToday(snapshot([candidate]), READY, REPORT_DATE).candidates;
+  // QIB, D/E, OFS (40 of 100) and post-IPO P/E pass; revenue growth and ROE fail; PAT growth is missing.
+  assert.deepEqual(record.score, { passed: 4, total: 6 });
+});

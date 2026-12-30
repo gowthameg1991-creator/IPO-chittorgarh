@@ -100,9 +100,13 @@ header .pager{position:absolute;right:16px;top:16px;font-size:18px;font-weight:6
 .name{font-size:25px;font-weight:700;line-height:1.15}
 .pill{align-self:flex-start;padding:3px 12px;border-radius:10px;border:1px solid #b4d9ce;background:#e7f6ee;color:#145443;font-size:17px;font-weight:700}
 .rating{align-self:flex-start;display:grid;gap:4px;padding:6px 10px;border:1px solid #efcc98;border-radius:11px;background:#fff5e6;color:#743716}
-.rating-label{font-size:16px;font-weight:800;line-height:1.2}
-.flames{display:flex;align-items:center;gap:3px}
-.flames .flame{width:24px;height:24px;stroke:#9b7d63;stroke-width:1.5}
+.rating-label{font-size:14px;font-weight:800;line-height:1.2}
+.badges{display:flex;gap:6px;align-items:stretch;align-self:flex-start}
+.badges .rating{padding:6px 8px}
+.score{justify-items:center;border-color:#b4d9ce;background:#e7f6ee;color:#145443}
+.score-value{font-size:19px;font-weight:800}
+.flames{display:flex;align-items:center;gap:2px}
+.flames .flame{width:20px;height:20px;stroke:#9b7d63;stroke-width:1.5}
 .flames .filled{fill:#f47720;stroke:#ad4613}
 .flames .flame-core{fill:#ffdc75;stroke:none}
 .rating-count{font-size:17px;font-weight:800;margin-left:5px}
@@ -145,7 +149,7 @@ footer{margin-top:auto;flex:none;border:1px solid var(--line);border-radius:16px
 .single .logo,.single .logo-img{width:116px;height:116px;font-size:44px}
 .single .logo-img{width:176px;height:100px;padding:8px;border:1px solid var(--line);border-radius:16px}
 .single .name{font-size:28px}
-.single .pill,.single .rating{align-self:center}
+.single .pill,.single .rating,.single .badges{align-self:center}
 .single .col{padding:0 16px;gap:6px}
 .single .col .lbl{font-size:20px}
 .single .col .val{font-size:23px}
@@ -185,7 +189,7 @@ function header(report, count, pageIndex, pageCount) {
     <img class="bars" src="${BARS}"><img class="bull" src="${BULL}">
     <h1 style="${report.titleOverride ? 'font-size:64px;top:22px' : ''}">${title}</h1>
     <div class="view">Gowthamora's view</div>
-    <div class="count">${count} Mainboard IPO${count === 1 ? '' : 's'} Closing Today</div>
+    <div class="count">${count} Qualified IPO${count === 1 ? '' : 's'} Closing Today</div>
     ${pageCount > 1 ? `<div class="pager">Page ${pageIndex + 1}/${pageCount}</div>` : ''}
     <div class="date">${icon.cal}<div>${displayDate(report.reportDate)}<small>(${WEEKDAYS[date.weekday]})</small></div></div>
   </header>`;
@@ -223,7 +227,17 @@ function logoTile(ipo) {
     : `<div class="logo">${escape(initials(ipo.name))}</div>`;
 }
 
+function scoreBox(score) {
+  return score?.total > 0
+    ? `<div class="rating score"><div class="rating-label">Rule score</div><div class="score-value">${score.passed}/${score.total}</div></div>`
+    : '';
+}
+
 function issuerBadge(ipo) {
+  return `<div class="badges">${ratingBadge(ipo)}${scoreBox(ipo.score)}</div>`;
+}
+
+function ratingBadge(ipo) {
   const rating = ipo.investorGainRating;
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) return '<div class="pill">Mainboard IPO</div>';
   const flames = Array.from({ length: 5 }, (_, index) => {
@@ -277,7 +291,7 @@ const FOOTER = `<footer>
       <div class="source"><a href="https://www.chittorgarh.com/report/ipo-in-india-list-main-board-sme/82/mainboard/">Chittorgarh</a><span>IPO details and subscriptions</span></div>
       <div class="source"><a href="https://www.investorgain.com/report/ipo-gmp-live/331/">InvestorGain</a><span>IPO screening ratings</span></div>
     </div>
-    <p class="source-note">Verify figures with the IPO prospectus and official exchange data. For information only.</p>
+    <p class="source-note">Rule score: QIB demand, income and profit growth, ROE, debt, OFS share and P/E. Verify figures with the IPO prospectus and official exchange data. For information only.</p>
   </footer>`;
 
 function singleBody(ipo) {

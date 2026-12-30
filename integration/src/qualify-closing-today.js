@@ -27,6 +27,31 @@ function offerForSaleOf(issue) {
   return { value: null, basis: null };
 }
 
+// Column order differs between issuers, and a half-year ROE is not annual: use the latest 31 March column.
+function latestAnnualKpi(kpis, name) {
+  const years = (kpis?.periods ?? []).map(period => Number(/^Mar 31, (\d{4})$/.exec(period)?.[1] ?? 0));
+  const latest = Math.max(0, ...years);
+  return latest ? finiteOrNull(kpis.metrics?.[name]?.values?.[years.indexOf(latest)]?.value) : null;
+}
+
+// Owner's rule score, shown beside the rating; it never affects qualification or order.
+// A missing value is not a fail: it is left out of the total.
+function ruleScore(ipo, qib, offerForSale) {
+  const cagr = metric => finiteOrNull(ipo.financials?.derivedCagr?.find(entry => entry.metric === metric)?.percent);
+  const size = finiteOrNull(ipo.issue?.totalIssueSizeInrCrore);
+  const checks = [
+    [qib, value => value >= 10],
+    [cagr('Total Income'), value => value >= 15],
+    [cagr('Profit After Tax'), value => value >= 15],
+    [latestAnnualKpi(ipo.kpis, 'ROE'), value => value >= 15],
+    [latestAnnualKpi(ipo.kpis, 'Debt/Equity'), value => value <= 1],
+    [offerForSale !== null && size > 0 ? offerForSale / size : null, value => value <= 0.5],
+    // A negative P/E means losses, so it fails.
+    [finiteOrNull(ipo.valuation?.['P/E']?.postIpo?.value), value => value > 0 && value <= 30],
+  ].filter(([value]) => value !== null);
+  return { passed: checks.filter(([value, passes]) => passes(value)).length, total: checks.length };
+}
+
 function toDisplayRecord(ipo, usesRating) {
   const issue = ipo.issue ?? {};
   const gmp = ipo.gmp ?? {};
@@ -55,6 +80,7 @@ function toDisplayRecord(ipo, usesRating) {
     freshIssueInrCrore: finiteOrNull(issue.freshIssueInrCrore),
     offerForSaleInrCrore: offerForSale.value,
     offerForSaleBasis: offerForSale.basis,
+    score: ruleScore(ipo, categoryTimes(categories, CATEGORY_LABELS.qib), offerForSale.value),
     preIssueShares: finiteOrNull(issue.preIssueShares),
     postIssueShares: finiteOrNull(issue.postIssueShares),
     ...(usesRating ? { investorGainRating: ipo.investorGainRating } : { gmp: {
